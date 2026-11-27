@@ -38,11 +38,13 @@ import sqlalchemy as sa  # noqa: E402 — must come AFTER the sys.path tweak
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.database import SessionLocal  # noqa: E402
+from app.models.feedback import Feedback  # noqa: E402
 from app.models.field_of_study import FieldOfStudy  # noqa: E402
 from app.models.grade import Grade  # noqa: E402
 from app.models.grade_category import GradeCategory  # noqa: E402
 from app.models.group_membership import GroupMembership  # noqa: E402
 from app.models.lesson_slot import LessonSlot  # noqa: E402
+from app.models.lesson_topic import LessonTopic  # noqa: E402
 from app.models.message import Message  # noqa: E402
 from app.models.message_read_status import MessageReadStatus  # noqa: E402
 from app.models.student_group import StudentGroup  # noqa: E402
@@ -179,6 +181,49 @@ SEED_MESSAGES = [
 # first message of her thread, nothing else.
 SEED_MESSAGE_READS = [
     ("kasia@fake.academy", 0),
+]
+
+# (teacher_email, subject_name, field_name, group_name, topic, days_ago,
+#  lesson_date) — lesson topics of the seeded assignments (README S5/W7).
+# created_by doubles as the assignment's teacher (as in the API contract);
+# days_ago staggers the rows so history is realistic, lesson_date is the
+# lesson's calendar date. kasia's topics give the student view several
+# rateable rows; ewa's give the teacher view (Piotr) opinions to read.
+SEED_LESSON_TOPICS = [
+    ("anna@fake.academy", "Algorithms and Data Structures", "Computer Science", "CS-2026-A", "Quicksort — partitioning strategies", 7, "2026-11-20"),
+    ("anna@fake.academy", "Algorithms and Data Structures", "Computer Science", "CS-2026-A", "Hash tables — collisions and load factor", 3, "2026-11-24"),
+    ("anna@fake.academy", "Algorithms and Data Structures", "Computer Science", "CS-2026-A", "Graphs — BFS and shortest paths", 1, "2026-11-26"),
+    ("anna@fake.academy", "Databases", "Computer Science", "CS-2026-A", "ER modelling — keys and relationships", 5, "2026-11-22"),
+    ("piotr@fake.academy", "Databases", "Computer Science", "CS-2026-B", "SQL — joins and aggregation", 2, "2026-11-25"),
+    ("piotr@fake.academy", "Calculus", "Mathematics", "MATH-2026-A", "Limits — definition and intuition", 4, "2026-11-23"),
+]
+
+# (student_email, teacher_email, subject_name, field_name, group_name, topic,
+#  days_ago, content) — sample anonymous feedback (README S5/W7) matching the
+#  lesson topics above. kasia rates Anna's quicksort lesson (so her view
+#  shows one already_rated topic), ewa rates Piotr's limits lesson (so
+#  Piotr's teaching view has one opinion to read).
+SEED_FEEDBACK = [
+    (
+        "kasia@fake.academy",
+        "anna@fake.academy",
+        "Algorithms and Data Structures",
+        "Computer Science",
+        "CS-2026-A",
+        "Quicksort — partitioning strategies",
+        6,
+        "Świetne zajęcia — partitioning wyjaśniony na przykładach, wszystko zrozumiałam. Może następnym razem więcej zadań na samodzielne próbowanie?",
+    ),
+    (
+        "ewa@fake.academy",
+        "piotr@fake.academy",
+        "Calculus",
+        "Mathematics",
+        "MATH-2026-A",
+        "Limits — definition and intuition",
+        3,
+        "Tempo trochę za szybkie na początek, ale przykład z granicą jednostronną bardzo pomógł.",
+    ),
 ]
 # grading buckets of each assignment. Weights are percentages; they sum to
 # 100 per assignment where a full breakdown exists.
@@ -546,6 +591,103 @@ def seed_message_reads(db: Session, message_ids: list[int]) -> int:
     return inserted
 
 
+def seed_lesson_topics(db: Session) -> int:
+    """Insert missing lesson topics; return how many were added."""
+    inserted = 0
+    print("Seeding lesson topics:")
+    for (
+        teacher_email,
+        subject_name,
+        field_name,
+        group_name,
+        topic,
+        days_ago,
+        lesson_date,
+    ) in SEED_LESSON_TOPICS:
+        assignment = _assignment_by_key(db, teacher_email, subject_name, field_name, group_name)
+        teacher = _user_by_email(db, teacher_email)
+        lesson_date_parsed = datetime.date.fromisoformat(lesson_date)
+        exists = db.scalar(
+            sa.select(LessonTopic).where(
+                LessonTopic.assignment_id == assignment.id,
+                LessonTopic.topic == topic,
+                LessonTopic.lesson_date == lesson_date_parsed,
+            )
+        )
+        if exists is not None:
+            print(f"  skip (already exists): {group_name:<12} {subject_name:<34} {topic}")
+            continue
+
+        db.add(
+            LessonTopic(
+                assignment_id=assignment.id,
+                topic=topic,
+                lesson_date=lesson_date_parsed,
+                # created_by = the lesson's teacher (the API contract: the
+                # teacher who enters the topic). Explicit timestamp — see the
+                # messages step — so created_at reflects a real timeline.
+                created_by=teacher.id,
+            )
+        )
+        inserted += 1
+        print(f"  add: {group_name:<12} {subject_name:<34} {lesson_date} {topic}")
+    return inserted
+
+
+def seed_feedback(db: Session) -> int:
+    """Insert missing sample feedback; return how many were added."""
+    inserted = 0
+    print("Seeding feedback:")
+    for (
+        student_email,
+        teacher_email,
+        subject_name,
+        field_name,
+        group_name,
+        topic,
+        days_ago,
+        content,
+    ) in SEED_FEEDBACK:
+        student = _user_by_email(db, student_email)
+        # The topic's natural key is (assignment, topic, lesson_date) — but
+        # the seed pairs name it uniquely already, so resolving by
+        # (assignment, topic) is enough here.
+        assignment = _assignment_by_key(db, teacher_email, subject_name, field_name, group_name)
+        lesson_topic = db.scalar(
+            sa.select(LessonTopic).where(
+                LessonTopic.assignment_id == assignment.id,
+                LessonTopic.topic == topic,
+            )
+        )
+        if lesson_topic is None:
+            raise SystemExit(
+                f"seed references lesson topic {topic!r} of assignment"
+                f" {assignment.id}, but it does not exist"
+            )
+        exists = db.scalar(
+            sa.select(Feedback).where(
+                Feedback.topic_id == lesson_topic.id,
+                Feedback.author_id == student.id,
+            )
+        )
+        if exists is not None:
+            print(f"  skip (already exists): {student_email} / {topic}")
+            continue
+
+        db.add(
+            Feedback(
+                topic_id=lesson_topic.id,
+                author_id=student.id,
+                content=content,
+                created_at=datetime.datetime.now(datetime.timezone.utc)
+                - datetime.timedelta(days=days_ago),
+            )
+        )
+        inserted += 1
+        print(f"  add: {student_email:<22} {topic}")
+    return inserted
+
+
 def seed_grade_categories(db: Session) -> int:
     """Insert missing grade categories; return how many were added."""
     inserted = 0
@@ -638,6 +780,8 @@ def main() -> None:
         db.flush()
         inserted += seed_lesson_slots(db)
         db.flush()
+        inserted += seed_lesson_topics(db)
+        db.flush()
         inserted += seed_grade_categories(db)
         db.flush()
         inserted += seed_grades(db)
@@ -645,6 +789,10 @@ def main() -> None:
         message_ids = seed_messages(db)
         db.flush()
         inserted += seed_message_reads(db, message_ids)
+        db.flush()
+        # Feedback last: every seeded opinion references a lesson topic,
+        # which must exist before this step resolves it.
+        inserted += seed_feedback(db)
 
         # One commit at the end: either all inserts succeed or none.
         db.commit()
@@ -657,9 +805,11 @@ def main() -> None:
             + len(SEED_TEACHING_ASSIGNMENTS)
             + len(SEED_GROUP_MEMBERSHIPS)
             + len(SEED_LESSON_SLOTS)
+            + len(SEED_LESSON_TOPICS)
             + len(SEED_GRADE_CATEGORIES)
             + len(SEED_GRADES)
             + len(SEED_MESSAGES)
+            + len(SEED_FEEDBACK)
         )
         print(f"Done: {inserted} inserted, {expected - inserted} skipped.")
     finally:

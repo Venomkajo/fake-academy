@@ -17,6 +17,12 @@ class Feedback(Base):
     """
 
     __tablename__ = "feedback"
+    # One comment per (lesson topic, author) — the product rule of README S5
+    # ("one feedback per topic"). Kept in the database, not just the API
+    # layer, so a race between two simultaneous POSTs cannot double-rate.
+    __table_args__ = (
+        sa.UniqueConstraint("topic_id", "author_id", name="uq_feedback_topic_author"),
+    )
 
     id: Mapped[int] = mapped_column(sa.Integer, primary_key=True)
     # The lesson topic this comment belongs to. Indexed because Postgres

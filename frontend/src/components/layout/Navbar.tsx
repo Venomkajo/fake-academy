@@ -36,6 +36,7 @@ const LINKS: readonly NavItem[] = [
   { to: '/schedule', label: 'Plan zajęć', roles: ['student', 'teacher'] },
   { to: '/messages', label: 'Wiadomości', roles: ['student', 'teacher'] },
   { to: '/materials', label: 'Materiały', roles: ['student', 'teacher'] },
+  { to: '/feedback', label: 'Opinie', roles: ['student', 'teacher'] },
   { to: '/admin/users', label: 'Użytkownicy', roles: ['admin'] },
   { to: '/admin/structure', label: 'Struktura uczelni', roles: ['admin'] },
   { to: '/admin/schedule', label: 'Edytor planu', roles: ['admin'] },

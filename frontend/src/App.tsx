@@ -25,6 +25,7 @@ import { clearToken, fetchCurrentUser, hasToken, type UserPublic } from './api/a
 import RequireRole from './components/common/RequireRole'
 import Layout from './components/layout/Layout'
 import DashboardPage from './pages/DashboardPage'
+import FeedbackPage from './pages/FeedbackPage'
 import GradesPage from './pages/GradesPage'
 import GroupsPage from './pages/GroupsPage'
 import LoginPage from './pages/LoginPage'
@@ -98,6 +99,7 @@ export default function App() {
         <Route path="schedule" element={<SchedulePage role={user.role} />} />
         <Route path="messages" element={<MessagesPage user={user} />} />
         <Route path="materials" element={<PlaceholderPage title="Materiały" />} />
+        <Route path="feedback" element={<FeedbackPage role={user.role} />} />
 
         <Route element={<RequireRole roles={['admin']} user={user} />}>
           <Route path="admin/users" element={<AdminUsersPage me={user} />} />

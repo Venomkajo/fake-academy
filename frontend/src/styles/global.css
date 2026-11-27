@@ -669,6 +669,27 @@ a:hover {
 
 
 
+/* --- feedback (README S5/W7) ----------------------------------------------- */
+
+/* the "Oceniono" badge on a lesson topic the student already rated */
+.feedback-rated {
+  display: inline-block;
+  background: #e6f4ea;
+  color: #2e7d4f;
+  border: 1px solid #bfe3cd;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  white-space: nowrap;
+}
+
+/* topic + lesson date line above an opinion body in the teacher's view */
+.feedback-meta {
+  font-size: 0.85rem;
+  margin: 0 0 0.35rem;
+}
+
 /* --- app shell: Header + Navbar + <main> + Footer ------------------------ */
 
 .app-shell {

@@ -1,6 +1,12 @@
 """All Pydantic schemas (request/response shapes), re-exported."""
 
 from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.feedback import (
+    FeedbackCreate,
+    FeedbackForTeacher,
+    FeedbackPublic,
+    FeedbackTopic,
+)
 from app.schemas.grades import (
     GradeCategoryCreate,
     GradeCategoryPublic,
@@ -21,6 +27,10 @@ __all__ = [
     "TokenResponse",
     "UserPublic",
     "StructureResponse",
+    "FeedbackCreate",
+    "FeedbackForTeacher",
+    "FeedbackPublic",
+    "FeedbackTopic",
     "GradeCategoryCreate",
     "GradeCategoryPublic",
     "GradeCreate",
