@@ -82,10 +82,14 @@ export default function LoginPage({ onLoggedIn }: Props) {
           <ErrorMessage>{error}</ErrorMessage>
         </form>
 
-        <p className="muted" style={{ fontSize: '0.85rem', marginTop: '2rem' }}>
-          Konta deweloperskie: admin@fake.academy / admin123!, anna@fake.academy / teacher123!,
-          kasia@fake.academy / student123!
-        </p>
+        {/* Dev accounts are for local development only — never show them
+            in a production build. */}
+        {import.meta.env.DEV && (
+          <p className="muted" style={{ fontSize: '0.85rem', marginTop: '2rem' }}>
+            Konta deweloperskie: admin@fake.academy / admin123!, anna@fake.academy / teacher123!,
+            kasia@fake.academy / student123!
+          </p>
+        )}
       </section>
     </main>
   )

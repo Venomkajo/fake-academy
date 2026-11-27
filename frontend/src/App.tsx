@@ -1,8 +1,9 @@
 // Root component: auth gate + the routed app shell.
 //
 //   booting ──token?──▶ GET /auth/me (useQuery) ──ok──▶ logged in (Layout + routes)
-//     │ no                      └─error─▶ clear token ─▶ login form
-//     └──────────────────────────────────────────▶ login form
+//     │ no                      └─401──▶ clear token ─▶ login form
+//     │                          └─other─▶ login form, token KEPT — the backend
+//     └──────────────────────────▶ login form  may just be briefly down
 //
 // The logged-in user is CACHED SERVER STATE (TanStack Query, key
 // ['me']): the boot fetch is the query's initial load, login writes
@@ -17,10 +18,11 @@
 // roles instead of letting the page fire raw 403s from the API.
 
 import { useEffect } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 
-import { clearToken, fetchCurrentUser, hasToken, type UserPublic } from './api/auth'
+import { clearToken, fetchCurrentUser, hasToken, type Role, type UserPublic } from './api/auth'
 
 import RequireRole from './components/common/RequireRole'
 import Layout from './components/layout/Layout'
@@ -40,8 +42,17 @@ import AdminUsersPage from './pages/admin/AdminUsersPage'
 /** Cache key of the logged-in user's data (GET /auth/me). */
 const ME_KEY = ['me'] as const
 
+
+// Where each role lands right after login — its main working screen,
+const HOME_BY_ROLE: Record<Role, string> = {
+  student: '/grades',
+  teacher: '/grades',
+  admin: '/admin/users',
+}
+
 export default function App() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
 
   // The boot-time /auth/me fetch as a query: one cached round-trip the
   // app can read anywhere via the same key.
@@ -55,8 +66,18 @@ export default function App() {
   const user = meQuery.data ?? null
 
   useEffect(() => {
-    if (meQuery.isError) clearToken()
-  }, [meQuery.isError])
+    // Only a 401 means the token itself is dead/expired — drop it. Any
+    // other failure (backend briefly down, network glitch) leaves the
+    // token alone: the session is still valid, and the next boot or
+    // retry recovers it instead of silently logging the user out.
+    if (
+      meQuery.isError &&
+      isAxiosError(meQuery.error) &&
+      meQuery.error.response?.status === 401
+    ) {
+      clearToken()
+    }
+  }, [meQuery.isError, meQuery.error])
 
   // "Booting" = a token exists AND its /auth/me fetch is still in
   // flight. A disabled (logged-out) query is also status "pending",
@@ -73,9 +94,11 @@ export default function App() {
 
   // Login succeeded: LoginPage already stored the token and fetched the
   // fresh user — park it in the ['me'] cache so the query above (and
-  // any other ['me'] reader) sees it without another round-trip.
+  // any other ['me'] reader) sees it without another round-trip, then
+  // land on the role's working screen
   function handleLoggedIn(loggedIn: UserPublic) {
     queryClient.setQueryData(ME_KEY, loggedIn)
+    navigate(HOME_BY_ROLE[loggedIn.role], { replace: true })
   }
 
   // Logout: drop the token and EVERY cached query in one go — one
