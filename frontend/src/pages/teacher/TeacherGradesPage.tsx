@@ -24,6 +24,9 @@ import {
 } from '../../api/grades'
 
 import { ErrorMessage, QueryStatus } from '../../components/common/QueryStatus'
+import AiSummaryPanel from '../../components/common/AiSummaryPanel'
+
+import { summarizeGradeSheet } from '../../api/ai'
 
 /** Result of parsing one gradebook cell's input. */
 type ParsedCell =
@@ -368,6 +371,16 @@ export default function TeacherGradesPage() {
           <p className="muted" style={{ fontSize: '0.85rem' }}>
             Wpisz liczbę (0–100) lub ZAL/NZAL i zatwierdź Enterem — zmiana zapisuje się od razu.
           </p>
+
+          {/* W9: AI summary of this gradebook. Disabled until the sheet has
+              categories and grades — the backend would 400 an empty one. */}
+          {(sheet?.grades.length ?? 0) > 0 && (
+            <AiSummaryPanel
+              key={selected.id}
+              subject={`${selected.subject_name} · grupa ${selected.group_name}`}
+              summarize={() => summarizeGradeSheet(selected.id)}
+            />
+          )}
         </>
       )}
     </section>

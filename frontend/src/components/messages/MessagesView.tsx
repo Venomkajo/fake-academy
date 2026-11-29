@@ -20,6 +20,9 @@ import {
 } from '../../api/messages'
 
 import { ErrorMessage, QueryStatus } from '../common/QueryStatus'
+import AiSummaryPanel from '../common/AiSummaryPanel'
+
+import { summarizeMessageThread } from '../../api/ai'
 
 /** One private thread: the other person + its messages (newest first). */
 interface Thread {
@@ -371,6 +374,13 @@ export default function MessagesView({ role, callerId, callerName }: Props) {
                     </div>
                   ))}
                 </div>
+                {/* W9: AI summary of this thread. Keyed by partner so switching
+                    threads resets the panel (and its result) cleanly. */}
+                <AiSummaryPanel
+                  key={activeThread.otherId}
+                  subject={`wątek z ${activeThread.otherName}`}
+                  summarize={() => summarizeMessageThread(activeThread.otherId)}
+                />
                 <form className="messages-reply" onSubmit={handleReply}>
                   <label>
                     Treść odpowiedzi

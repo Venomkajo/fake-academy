@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import CORS_ORIGINS
 from app.database import get_db
-from app.routers import auth, admin, feedback, grades, groups, messages, schedule
+from app.routers import ai, auth, admin, feedback, grades, groups, messages, schedule
 
 app = FastAPI(title="Fake Academy API")
 
@@ -26,6 +26,7 @@ app.add_middleware(
 
 # Mount every route group (URL prefix) here.
 app.include_router(auth.router)
+app.include_router(ai.router)
 app.include_router(admin.router)
 app.include_router(feedback.router)
 app.include_router(grades.router)

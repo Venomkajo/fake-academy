@@ -8,6 +8,9 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchTeacherFeedback, type TeacherFeedback } from '../../api/feedback'
 
 import { ErrorMessage, QueryStatus } from '../../components/common/QueryStatus'
+import AiSummaryPanel from '../../components/common/AiSummaryPanel'
+
+import { summarizeFeedback } from '../../api/ai'
 
 /** One subject group of the list: its name and the opinions about its lessons. */
 interface SubjectGroup {
@@ -76,6 +79,12 @@ export default function TeacherFeedbackPage() {
           ))}
         </div>
       ))}
+
+      {/* W9: AI summary over all the caller's anonymous feedback (backend
+          400s when there is nothing to summarize). */}
+      {feedback.length > 0 && (
+        <AiSummaryPanel subject="wszystkie przedmioty" summarize={summarizeFeedback} />
+      )}
     </section>
   )
 }

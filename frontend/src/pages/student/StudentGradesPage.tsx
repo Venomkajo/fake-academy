@@ -1,5 +1,5 @@
-// Student's own grades (the "/grades" route, student side — README card S1,
-// minus the AI panel which comes later): one collapsible card per subject,
+// Student's own grades (the "/grades" route, student side — README card S1):
+// one collapsible card per subject,
 // one row per grade with its category, weight and date, plus the weighted
 // average per subject — Σ(value × weight) / Σ(weight) over the categories
 // that have a numeric grade; symbol-only grades (ZAL/NZAL) never enter the
@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchMyGrades, type GradeForStudent } from '../../api/grades'
 
 import { ErrorMessage, QueryStatus } from '../../components/common/QueryStatus'
+import GradesQaPanel from '../../components/student/GradesQaPanel'
 
 /** One subject card's content: everything shown between its <summary> rows. */
 interface SubjectSection {
@@ -136,6 +137,10 @@ export default function StudentGradesPage() {
           </table>
         </details>
       ))}
+
+      {/* S1: the AI Q&A panel. Shown only once the student has at least one
+          grade — the backend 400s an empty grounding set anyway. */}
+      {(gradesQuery.data ?? []).length > 0 && <GradesQaPanel />}
     </section>
   )
 }

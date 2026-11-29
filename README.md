@@ -375,10 +375,11 @@ w interfejsie pozostają polskie.
   we wszystkich widokach).
 - **Dane:** treść (materiał / oceny / opinie / wiadomości) → backend →
   zewnętrzne API zgodne ze schematem OpenAI (`AI_API_BASE_URL`,
-  `AI_MODEL`) → zwrócone i cache'owane podsumowanie; pytania o oceny
+  `AI_MODEL`) → zwrócone podsumowanie (bez zapisu — trzymane
+  w stanie strony do momentu przejścia dalej); pytania o oceny
   studenta przez `POST /ai/grades-qa` (S1).
 - **Najtrudniejsze:** konstrukcja promptów dla różnych typów danych,
-  limity długości wejścia i kontrola kosztów/cache przy danych,
+  limity długości wejścia i kontrola kosztów przy danych,
   które zmieniają się w czasie.
 - **Gotowe, gdy:** podsumowanie każdego typu danych jest zgodne
   z treścią źródłową, generuje się z widocznym stanem ładowania,
