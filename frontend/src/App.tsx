@@ -121,7 +121,6 @@ export default function App() {
         <Route path="groups" element={<GroupsPage role={user.role} />} />
         <Route path="schedule" element={<SchedulePage role={user.role} />} />
         <Route path="messages" element={<MessagesPage user={user} />} />
-        <Route path="materials" element={<PlaceholderPage title="Materiały" />} />
         <Route path="feedback" element={<FeedbackPage role={user.role} />} />
 
         <Route element={<RequireRole roles={['admin']} user={user} />}>

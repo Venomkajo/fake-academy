@@ -35,7 +35,6 @@ const LINKS: readonly NavItem[] = [
   { to: '/grades', label: 'Oceny', roles: ['student', 'teacher'] },
   { to: '/schedule', label: 'Plan zajęć', roles: ['student', 'teacher'] },
   { to: '/messages', label: 'Wiadomości', roles: ['student', 'teacher'] },
-  { to: '/materials', label: 'Materiały', roles: ['student', 'teacher'] },
   { to: '/feedback', label: 'Opinie', roles: ['student', 'teacher'] },
   { to: '/admin/users', label: 'Użytkownicy', roles: ['admin'] },
   { to: '/admin/structure', label: 'Struktura uczelni', roles: ['admin'] },

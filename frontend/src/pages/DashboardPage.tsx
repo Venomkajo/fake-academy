@@ -1,5 +1,5 @@
-// Home page (route "/"). PLACEHOLDER — replace with the real dashboard
-// (announcements, latest grades, upcoming lessons, ...) when ready.
+// Home page (route "/"): a greeting with the user's groups (student) or
+// taught assignments (teacher) — the entry point to the learning views.
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 
