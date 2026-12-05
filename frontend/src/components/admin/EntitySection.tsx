@@ -228,53 +228,54 @@ export default function EntitySection({ title, fields, rows, cacheKey, create, u
           <ErrorMessage>{error}</ErrorMessage>
         </form>
       )}
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1.25rem' }}>
-        <thead>
-          <tr>
-            {fields.map((field) => (
-              <th key={field.key} style={thStyle}>
-                {field.label}
-              </th>
-            ))}
-            <th style={thStyle}>Akcje</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={String(row.id)}>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1.25rem' }}>
+          <thead>
+            <tr>
               {fields.map((field) => (
-                <td key={field.key} style={tdStyle}>
-                  {displayValue(field, row)}
-                </td>
+                <th key={field.key} style={thStyle}>
+                  {field.label}
+                </th>
               ))}
-              <td style={tdStyle}>
-                {/* Rows the predicate rejects (e.g. own account) get no edit. */}
-                {isRowEditable === undefined || isRowEditable(Number(row.id)) ? (
-                  <button type="button" className="btn btn-ghost" onClick={() => startEdit(row)}>
-                    Edytuj
-                  </button>
-                ) : (
-                  <span className="muted" title="Własnego konta nie można edytować z tej listy">
-                    (Ty)
-                  </span>
-                )}
-                {remove && (
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    style={{ marginLeft: '0.5rem' }}
-                    disabled={removeMutation.isPending}
-                    onClick={() => handleDelete(row)}
-                  >
-                    Usuń
-                  </button>
-                )}
-              </td>
+              <th style={thStyle}>Akcje</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={String(row.id)}>
+                {fields.map((field) => (
+                  <td key={field.key} style={tdStyle}>
+                    {displayValue(field, row)}
+                  </td>
+                ))}
+                <td style={tdStyle}>
+                  {/* Rows the predicate rejects (e.g. own account) get no edit. */}
+                  {isRowEditable === undefined || isRowEditable(Number(row.id)) ? (
+                    <button type="button" className="btn btn-ghost" onClick={() => startEdit(row)}>
+                      Edytuj
+                    </button>
+                  ) : (
+                    <span className="muted" title="Własnego konta nie można edytować z tej listy">
+                      (Ty)
+                    </span>
+                  )}
+                  {remove && (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      style={{ marginLeft: '0.5rem' }}
+                      disabled={removeMutation.isPending}
+                      onClick={() => handleDelete(row)}
+                    >
+                      Usuń
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {rows.length === 0 && <p className="muted">Brak wpisów.</p>}
     </section>
   )
