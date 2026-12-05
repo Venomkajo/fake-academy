@@ -45,12 +45,12 @@ export default function LoginPage({ onLoggedIn }: Props) {
 
   return (
     <main className="app-main">
-      <section className="card" style={{ maxWidth: 480 }}>
+      <section className="card login-card">
         <h1>Fake Academy</h1>
         <h2>Zaloguj się</h2>
 
         <form onSubmit={handleSubmit}>
-          <label style={{ display: 'block', marginBottom: '0.75rem' }}>
+          <label className="login-field">
             Email
             <input
               type="email"
@@ -58,11 +58,10 @@ export default function LoginPage({ onLoggedIn }: Props) {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
               required
-              style={{ display: 'block', width: '100%', padding: '0.5rem' }}
             />
           </label>
 
-          <label style={{ display: 'block', marginBottom: '1rem' }}>
+          <label className="login-field">
             Hasło
             <input
               type="password"
@@ -70,7 +69,6 @@ export default function LoginPage({ onLoggedIn }: Props) {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               required
-              style={{ display: 'block', width: '100%', padding: '0.5rem' }}
             />
           </label>
 
@@ -85,7 +83,7 @@ export default function LoginPage({ onLoggedIn }: Props) {
         {/* Dev accounts are for local development only — never show them
             in a production build. */}
         {import.meta.env.DEV && (
-          <p className="muted" style={{ fontSize: '0.85rem', marginTop: '2rem' }}>
+          <p className="muted login-dev-hint">
             Konta deweloperskie: admin@fake.academy / admin123!, anna@fake.academy / teacher123!,
             kasia@fake.academy / student123!
           </p>

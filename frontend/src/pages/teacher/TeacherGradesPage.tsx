@@ -200,28 +200,26 @@ function CategoryPanel({ assignment }: { assignment: TeachingAssignment }) {
   const weightSum = assignment.categories.reduce((sum, category) => sum + category.weight, 0)
 
   return (
-    <section className="card" style={{ marginTop: '1rem' }}>
-      <h2 style={{ marginTop: 0 }}>Kategorie ocen</h2>
+    <section className="card grades-category-panel">
+      <h2>Kategorie ocen</h2>
 
       {assignment.categories.length === 0 && (
-        <p className="muted" style={{ marginTop: 0 }}>
+        <p className="muted grades-category-empty">
           Brak kategorii — dodaj pierwszą (np. Egzamin, waga 60), żeby wystawiać oceny.
         </p>
       )}
 
       {assignment.categories.length > 0 && (
-        <p className="muted" style={{ margin: '0.25rem 0 0.5rem' }}>
+        <p className="muted grades-weight-sum">
           Suma wag:{' '}
-          <strong style={{ color: weightSum === 100 ? 'var(--color-text)' : 'var(--color-danger)' }}>
-            {weightSum}%
-          </strong>{' '}
+          <strong className={weightSum === 100 ? undefined : 'is-wrong'}>{weightSum}%</strong>{' '}
           {weightSum !== 100 && '(średnia ważona zakłada sumę 100%)'}
         </p>
       )}
 
-      <ul style={{ margin: '0.5rem 0 1rem', padding: 0, listStyle: 'none' }}>
+      <ul className="grades-category-list">
         {assignment.categories.map((category) => (
-          <li key={category.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <li key={category.id} className="grades-category-item">
             <span>
               {category.name} — <strong>{category.weight}%</strong>
             </span>
@@ -237,12 +235,11 @@ function CategoryPanel({ assignment }: { assignment: TeachingAssignment }) {
         ))}
       </ul>
 
-      <form onSubmit={handleAdd} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+      <form className="grades-category-form" onSubmit={handleAdd}>
         <label>
           Nazwa
           <input
-            className="grade-input"
-            style={{ width: '12rem', display: 'block' }}
+            className="grade-input grades-input-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -250,8 +247,7 @@ function CategoryPanel({ assignment }: { assignment: TeachingAssignment }) {
         <label>
           Waga (%)
           <input
-            className="grade-input"
-            style={{ width: '6rem', display: 'block' }}
+            className="grade-input grades-input-weight"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
             inputMode="decimal"
@@ -299,7 +295,7 @@ export default function TeacherGradesPage() {
 
       {/* Assignment picker — same tab-button pattern as the admin panels. */}
       {assignments.length > 0 && (
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="grades-assignment-tabs">
           {assignments.map((assignment) => (
             <button
               key={assignment.id}
@@ -368,7 +364,7 @@ export default function TeacherGradesPage() {
               </tbody>
             </table>
           )}
-          <p className="muted" style={{ fontSize: '0.85rem' }}>
+          <p className="muted grades-sheet-hint">
             Wpisz liczbę (0–100) lub ZAL/NZAL i zatwierdź Enterem — zmiana zapisuje się od razu.
           </p>
 

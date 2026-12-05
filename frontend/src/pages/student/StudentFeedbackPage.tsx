@@ -63,39 +63,24 @@ export default function StudentFeedbackPage() {
       {topics.map((topic) => {
         const isOpen = openTopicId === topic.id
         return (
-          <details key={topic.id} className="card" style={{ marginBottom: '1rem' }}>
-            <summary
-              style={{
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: '0.75rem',
-                flexWrap: 'wrap',
-              }}
-            >
+          <details key={topic.id} className="card feedback-topic">
+            <summary>
               <strong>{topic.topic}</strong>
               <span className="muted">
                 · {topic.subject_name} · {formatDate(topic.lesson_date)}
               </span>
               {topic.already_rated && (
-                <span
-                  className="feedback-rated"
-                  style={{ marginLeft: 'auto' }}
-                  title="Opinia już wystawiona"
-                >
+                <span className="feedback-rated" title="Opinia już wystawiona">
                   Oceniono
                 </span>
               )}
             </summary>
 
             {topic.already_rated ? (
-              <p className="muted" style={{ marginTop: '0.5rem' }}>
-                Ten temat masz już oceniony — dziękujemy za opinię.
-              </p>
+              <p className="muted">Ten temat masz już oceniony — dziękujemy za opinię.</p>
             ) : isOpen ? (
               <form
                 className="messages-compose"
-                style={{ marginTop: '0.75rem' }}
                 onSubmit={(event) => {
                   event.preventDefault()
                   mutation.mutate({ topic_id: topic.id, content })
@@ -114,7 +99,7 @@ export default function StudentFeedbackPage() {
                 </label>
                 {/* 409 (already rated) lands here as a clear red line. */}
                 <ErrorMessage error={mutation.isPending ? null : mutation.error} />
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div className="feedback-actions">
                   <button className="btn" type="submit" disabled={mutation.isPending || !content.trim()}>
                     {mutation.isPending ? 'Wysyłanie…' : 'Wyślij opinię'}
                   </button>
@@ -134,7 +119,6 @@ export default function StudentFeedbackPage() {
               <button
                 className="btn btn-ghost"
                 type="button"
-                style={{ marginTop: '0.5rem' }}
                 onClick={() => {
                   setOpenTopicId(topic.id)
                   setContent('')

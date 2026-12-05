@@ -120,6 +120,36 @@ a:hover {
   color: #fff;
 }
 
+/* --- login screen ---------------------------------------------------------- */
+
+/* the login card hugs the left edge instead of stretching full width */
+.login-card {
+  max-width: 480px;
+}
+
+/* field + its input stacked, inputs full card width */
+.login-field {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+/* breathing room between the password field and the submit button */
+.login-field + .login-field {
+  margin-bottom: 1rem;
+}
+
+.login-field input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+}
+
+/* dev-accounts hint (DEV builds only) sits clear of the form */
+.login-dev-hint {
+  font-size: 0.85rem;
+  margin-top: 2rem;
+}
+
 /* --- query state (loading notice / error line) --------------------------- */
 
 /* the red error line every failed query/form shows; role="alert" comes from <ErrorMessage> */
@@ -491,6 +521,82 @@ a:hover {
   white-space: nowrap;
 }
 
+/* --- teacher gradebook (README W1/W2) -------------------------------------- */
+
+/* assignment picker tabs (subject × group), same pattern as the admin panels */
+.grades-assignment-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* the categories panel sits a step below the assignment picker tabs */
+.grades-category-panel {
+  margin-top: 1rem;
+}
+
+.grades-category-panel > h2 {
+  margin-top: 0;
+}
+
+/* empty-state hint (no categories yet) */
+.grades-category-empty {
+  margin-top: 0;
+}
+
+/* weight sum context line above the category list; the number itself is
+   dark text when fine, danger red when ≠ 100 (the weighted average
+   assumes a sum of 100) */
+.grades-weight-sum {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.grades-weight-sum strong {
+  color: var(--color-text);
+}
+
+.grades-weight-sum strong.is-wrong {
+  color: var(--color-danger);
+}
+
+/* category rows: name + weight + remove button, no bullets */
+.grades-category-list {
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.grades-category-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* add-category form: fields shrink to content, the button closes the row */
+.grades-category-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.grades-category-form .grade-input {
+  display: block;
+}
+
+.grades-input-name {
+  width: 12rem;
+}
+
+.grades-input-weight {
+  width: 6rem;
+}
+
+/* small helper line under the gradebook */
+.grades-sheet-hint {
+  font-size: 0.85rem;
+}
+
 /* --- messages (README S3/W4) ----------------------------------------------- */
 
 /* threads list | conversation panel */
@@ -682,6 +788,40 @@ a:hover {
   border-radius: 999px;
   padding: 0.1rem 0.6rem;
   white-space: nowrap;
+}
+
+/* one collapsible lesson topic card on the student's feedback list */
+.feedback-topic {
+  margin-bottom: 1rem;
+}
+
+.feedback-topic > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* push the "Oceniono" badge to the right edge of the summary row */
+.feedback-topic .feedback-rated {
+  margin-left: auto;
+}
+
+/* spacing below the summary row: hint line, open form, open button */
+.feedback-topic > p,
+.feedback-topic > .btn {
+  margin-top: 0.5rem;
+}
+
+.feedback-topic > .messages-compose {
+  margin-top: 0.75rem;
+}
+
+/* the send/cancel button pair under the opinion textarea */
+.feedback-actions {
+  display: flex;
+  gap: 0.5rem;
 }
 
 /* topic + lesson date line above an opinion body in the teacher's view */
