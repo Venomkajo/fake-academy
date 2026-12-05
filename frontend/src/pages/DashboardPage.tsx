@@ -25,6 +25,7 @@ export default function DashboardPage({ user }: Props) {
           <li><Link to="/admin/users">Użytkownicy</Link></li>
           <li><Link to="/admin/structure">Struktura uczelni</Link></li>
           <li><Link to="/admin/statistics">Statystyki</Link></li>
+          <li><Link to="/admin/schedule">Edytor planu</Link></li>
         </ul>
       ) : (
         <>

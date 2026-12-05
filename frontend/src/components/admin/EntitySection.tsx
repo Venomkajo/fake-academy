@@ -161,6 +161,10 @@ export default function EntitySection({ title, fields, rows, cacheKey, create, u
   } as const
   const tdStyle = { padding: '0.4rem', borderBottom: '1px solid var(--color-border)' } as const
 
+  // The row the form currently edits — row.id may be string or number, so
+  // compare through Number() like everywhere else in this file.
+  const editingRow = rows.find((row) => Number(row.id) === editingId)
+
   return (
     <section className="card" style={{ marginTop: '1rem' }}>
       <h2>{title}</h2>
@@ -173,7 +177,11 @@ export default function EntitySection({ title, fields, rows, cacheKey, create, u
           onSubmit={handleSubmit}
           style={{ maxWidth: 480, display: 'grid', gap: '0.6rem' }}
         >
-          <h3>{editingId === null ? 'Dodaj nowy wpis' : `Edytuj wpis #${editingId}`}</h3>
+          <h3>
+            {editingId === null
+              ? 'Dodaj nowy wpis'
+              : `Edytuj: ${editingRow && fields.length > 0 ? displayValue(fields[0], editingRow) : `#${editingId}`}`}
+          </h3>
           {fields.map((field) => (
             <label key={field.key}>
               {field.label}
