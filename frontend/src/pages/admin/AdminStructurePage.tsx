@@ -173,12 +173,16 @@ export default function AdminStructurePage() {
         Kolejność budowania: kierunek → grupa → przedmiot → przypisania (wykładowcy, studenci).
       </p>
 
-      {/* Tabs: one button per entity; the active one renders below. */}
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      {/* Tabs: one button per entity; the active one renders below.
+          role="tablist"/"tab" + aria-selected expose the pressed state to
+          screen readers; aria-label names the whole group. */}
+      <div role="tablist" aria-label="Elementy struktury" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
         {entities.map((entity) => (
           <button
             key={entity.key}
             type="button"
+            role="tab"
+            aria-selected={entity.key === active.key}
             className={entity.key === active.key ? 'btn' : 'btn btn-ghost'}
             onClick={() => setActiveKey(entity.key)}
           >
