@@ -5,8 +5,7 @@
 // no cache here by design: the question itself changes every time.
 import { useState, type FormEvent } from 'react'
 
-import { apiErrorMessage } from '../../api/auth'
-import { askAboutGrades } from '../../api/ai'
+import { askAboutGrades, aiErrorMessage } from '../../api/ai'
 
 import { ErrorMessage } from '../common/QueryStatus'
 
@@ -33,7 +32,7 @@ export default function GradesQaPanel() {
       setTurns((previous) => [...previous, { question: text, answer }])
       setQuestion('')
     } catch (err) {
-      setError(apiErrorMessage(err))
+      setError(aiErrorMessage(err))
     } finally {
       setPending(false)
     }

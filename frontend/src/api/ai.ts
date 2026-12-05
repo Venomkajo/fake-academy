@@ -4,6 +4,8 @@
 // the user navigates away. No decimals cross this boundary, so there is no
 // wire/parsed split — plain shapes, thin functions.
 import { api } from './client'
+import { isAxiosError } from 'axios'
+import { apiErrorMessage } from './auth'
 
 /** Response of POST /ai/grades-qa — the model's answer, grounded on the caller's grades. */
 export interface AiAnswer {
@@ -37,4 +39,12 @@ export async function summarizeFeedback(): Promise<AiSummary> {
 export async function summarizeMessageThread(partnerId: number): Promise<AiSummary> {
   const response = await api.post<AiSummary>(`/ai/messages/${partnerId}/summary`)
   return response.data
+}
+
+/** Error message for the AI panels: a 503 (no provider config) stated plainly, everything else as usual. */
+export function aiErrorMessage(err: unknown): string {
+  if (isAxiosError(err) && err.response?.status === 503) {
+    return 'Asystent AI jest teraz niedostępny. Pozostałe funkcje działają normalnie.'
+  }
+  return apiErrorMessage(err)
 }

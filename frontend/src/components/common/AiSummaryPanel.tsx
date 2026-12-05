@@ -4,8 +4,7 @@
 // view and the message-thread view.
 import { useState } from 'react'
 
-import { apiErrorMessage } from '../../api/auth'
-import { type AiSummary } from '../../api/ai'
+import { type AiSummary, aiErrorMessage } from '../../api/ai'
 
 import { ErrorMessage } from './QueryStatus'
 
@@ -34,7 +33,7 @@ export default function AiSummaryPanel({ subject, summarize, className }: AiSumm
       setResult(await summarize())
     } catch (err) {
       setResult(null)
-      setError(apiErrorMessage(err))
+      setError(aiErrorMessage(err))
     } finally {
       setPending(false)
     }
